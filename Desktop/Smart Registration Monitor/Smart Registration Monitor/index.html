@@ -1,461 +1,573 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Smart Attendance System with facial recognition">
-  <meta name="author" content="Eldred16">
-  <title>Smart Attendance System - Advanced Facial Recognition</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="script.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Analytics Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --success: #4cc9f0;
+            --warning: #f72585;
+            --dark: #2b2d42;
+            --light: #f8f9fa;
+            --gray: #adb5bd;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        
+        .header-left h1 {
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .header-left p {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+        
+        .header-right {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .header-btn {
+            padding: 12px 24px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .primary-btn {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .secondary-btn {
+            background: var(--light);
+            color: var(--dark);
+        }
+        
+        .header-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            border-left: 6px solid var(--primary);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(67, 97, 238, 0.05) 0%, rgba(58, 12, 163, 0.05) 100%);
+            z-index: 0;
+        }
+        
+        .stat-card.primary {
+            border-left-color: var(--primary);
+        }
+        
+        .stat-card.success {
+            border-left-color: var(--success);
+        }
+        
+        .stat-card.warning {
+            border-left-color: var(--warning);
+        }
+        
+        .stat-card.danger {
+            border-left-color: #ff6b6b;
+        }
+        
+        .stat-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 20px;
+            font-size: 28px;
+            color: white;
+            z-index: 1;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-card.primary .stat-icon {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+        }
+        
+        .stat-card.success .stat-icon {
+            background: linear-gradient(135deg, var(--success), #4895ef);
+        }
+        
+        .stat-card.warning .stat-icon {
+            background: linear-gradient(135deg, var(--warning), #b5179e);
+        }
+        
+        .stat-card.danger .stat-icon {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+        }
+        
+        .stat-info {
+            flex: 1;
+            z-index: 1;
+        }
+        
+        .stat-info h3 {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+        
+        .stat-trend {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 20px;
+            background: rgba(76, 201, 240, 0.1);
+            width: fit-content;
+        }
+        
+        .stat-card.primary .stat-trend {
+            color: var(--primary);
+            background: rgba(67, 97, 238, 0.1);
+        }
+        
+        .stat-card.success .stat-trend {
+            color: var(--success);
+            background: rgba(76, 201, 240, 0.1);
+        }
+        
+        .stat-card.warning .stat-trend {
+            color: var(--warning);
+            background: rgba(247, 37, 133, 0.1);
+        }
+        
+        .stat-card.danger .stat-trend {
+            color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+        
+        .stat-trend i {
+            margin-right: 5px;
+        }
+        
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+        }
+        
+        .chart-container, .recent-activity {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+        }
+        
+        .chart-header, .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .chart-header h2, .activity-header h2 {
+            color: var(--dark);
+            font-size: 1.5rem;
+        }
+        
+        .chart-legend {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 0.9rem;
+        }
+        
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+        
+        .activity-list {
+            list-style: none;
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            color: white;
+            background: var(--primary);
+        }
+        
+        .activity-info h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+        
+        .activity-info p {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+        
+        .activity-time {
+            margin-left: auto;
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        @media (max-width: 968px) {
+            .dashboard-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            
+            .header-right {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
 </head>
-
 <body>
-  <header>
-    <nav aria-label="Main navigation">
-      <div class="nav-container">
-        <div class="logo">
-          <i class="fas fa-graduation-cap"></i>
-          <span>Smart Attendance</span>
-        </div>
-        <ul role="menubar">
-          <li role="none">
-            <a href="#" onclick="showSection('home')" id="navHome" class="active" role="menuitem" aria-current="page">
-              <i class="fas fa-home"></i> Dashboard
-            </a>
-          </li>
-          <li role="none">
-            <a href="#" onclick="showSection('register')" id="navRegister" role="menuitem">
-              <i class="fas fa-user-plus"></i> Register
-            </a>
-          </li>
-          <li role="none">
-            <a href="#" onclick="showSection('student')" id="navStudent" role="menuitem">
-              <i class="fas fa-users"></i> Students
-            </a>
-          </li>
-          <li role="none">
-            <a href="#" onclick="showSection('admin')" id="navAdmin" role="menuitem">
-              <i class="fas fa-cog"></i> Admin
-            </a>
-          </li>
-          <li role="none">
-            <a href="#" onclick="showSection('profile')" id="navProfile" role="menuitem">
-              <i class="fas fa-user-circle"></i> Profile
-            </a>
-          </li>
-        </ul>
-        <div class="user-profile">
-          <img id="userAvatar" src="https://via.placeholder.com/40" alt="User Avatar">
-          <span id="userName">Admin</span>
-        </div>
-      </div>
-    </nav>
-  </header>
-
-  <main>
-    <!-- Home Section -->
-    <section id="home" class="page active" aria-labelledby="home-title">
-      <div class="dashboard-header">
-        <h1 id="home-title">Dashboard Overview</h1>
-        <div class="date-display">
-          <i class="fas fa-calendar-alt"></i>
-          <span id="currentDate"></span>
-        </div>
-      </div>
-      
-      <div class="stats-grid">
-        <div class="stat-card primary">
-          <div class="stat-icon">
-            <i class="fas fa-users"></i>
-          </div>
-          <div class="stat-info">
-            <h3>Total Students</h3>
-            <span id="totalStudents" class="stat-number">0</span>
-            <div class="stat-trend">
-              <i class="fas fa-arrow-up"></i>
-              <span>5% this month</span>
+    <div class="dashboard">
+        <div class="dashboard-header">
+            <div class="header-left">
+                <h1>Student Analytics Dashboard</h1>
+                <p>Monitor student performance and engagement metrics</p>
             </div>
-          </div>
+            <div class="header-right">
+                <button class="header-btn primary-btn">
+                    <i class="fas fa-download"></i> Export Report
+                </button>
+                <button class="header-btn secondary-btn">
+                    <i class="fas fa-cog"></i> Settings
+                </button>
+            </div>
         </div>
         
-        <div class="stat-card success">
-          <div class="stat-icon">
-            <i class="fas fa-check-circle"></i>
-          </div>
-          <div class="stat-info">
-            <h3>Present Today</h3>
-            <span id="attendanceToday" class="stat-number">0</span>
-            <div class="stat-trend">
-              <i class="fas fa-arrow-up"></i>
-              <span>92% attendance rate</span>
-            </div>
-          </div>
-        </div>
-        
-        <div class="stat-card danger">
-          <div class="stat-icon">
-            <i class="fas fa-times-circle"></i>
-          </div>
-          <div class="stat-info">
-            <h3>Absent Today</h3>
-            <span id="absentStudents" class="stat-number">0</span>
-            <div class="stat-trend">
-              <i class="fas fa-arrow-down"></i>
-              <span>8% absence rate</span>
-            </div>
-          </div>
-        </div>
-        
-        <div class="stat-card warning">
-          <div class="stat-icon">
-            <i class="fas fa-chart-line"></i>
-          </div>
-          <div class="stat-info">
-            <h3>Monthly Average</h3>
-            <span id="monthlyAverage" class="stat-number">95%</span>
-            <div class="stat-trend">
-              <i class="fas fa-arrow-up"></i>
-              <span>2% from last month</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="dashboard-content">
-        <div class="recent-activity">
-          <h3>Recent Activity</h3>
-          <div class="activity-list" id="recentActivity">
-            <!-- Activities will be populated by JavaScript -->
-          </div>
-        </div>
-        
-        <div class="quick-actions">
-          <h3>Quick Actions</h3>
-          <div class="action-buttons">
-            <button class="action-btn" onclick="showSection('register')">
-              <i class="fas fa-user-plus"></i>
-              <span>Register Student</span>
-            </button>
-            <button class="action-btn" onclick="showSection('admin')">
-              <i class="fas fa-camera"></i>
-              <span>Start Face Scan</span>
-            </button>
-            <button class="action-btn" onclick="generateReport()">
-              <i class="fas fa-download"></i>
-              <span>Export Report</span>
-            </button>
-            <button class="action-btn" onclick="showSection('student')">
-              <i class="fas fa-search"></i>
-              <span>View Students</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Register Section -->
-    <section id="register" class="page" aria-labelledby="register-title">
-      <div class="section-header">
-        <h2 id="register-title">
-          <i class="fas fa-user-plus"></i>
-          Register New Student
-        </h2>
-        <p>Add new students to the system with facial recognition</p>
-      </div>
-      
-      <div class="register-container">
-        <div class="form-section">
-          <div class="form-card">
-            <h3>Student Information</h3>
-            <form onsubmit="event.preventDefault(); addStudent();">
-              <div class="form-group">
-                <label for="studentId">
-                  <i class="fas fa-id-card"></i>
-                  Student ID
-                </label>
-                <input type="text" id="studentId" placeholder="Enter student ID" required>
-              </div>
-              
-              <div class="form-group">
-                <label for="studentName">
-                  <i class="fas fa-user"></i>
-                  Student Name
-                </label>
-                <input type="text" id="studentName" placeholder="Enter student name" required>
-              </div>
-              
-              <div class="form-group">
-                <label for="studentClass">
-                  <i class="fas fa-graduation-cap"></i>
-                  Class
-                </label>
-                <input type="text" id="studentClass" placeholder="Enter class" required>
-              </div>
-              
-              <div class="form-group">
-                <label for="studentEmail">
-                  <i class="fas fa-envelope"></i>
-                  Email (Optional)
-                </label>
-                <input type="email" id="studentEmail" placeholder="Enter email address">
-              </div>
-              
-              <button type="submit" class="btn-primary">
-                <i class="fas fa-save"></i>
-                Register Student
-              </button>
-            </form>
-          </div>
-        </div>
-        
-        <div class="camera-section">
-          <div class="camera-card">
-            <h3>
-              <i class="fas fa-camera"></i>
-              Capture Student Photo
-            </h3>
-            <div class="camera-preview">
-              <video id="registerWebcam" autoplay muted aria-label="Camera feed for photo capture"></video>
-              <div class="camera-overlay">
-                <div class="face-guide"></div>
-              </div>
-            </div>
-            <div class="camera-controls">
-              <button onclick="capturePhoto()" class="btn-capture">
-                <i class="fas fa-camera"></i>
-                Take Photo
-              </button>
-              <button onclick="retakePhoto()" class="btn-secondary">
-                <i class="fas fa-redo"></i>
-                Retake
-              </button>
-            </div>
-            <p id="photoStatus" class="status-message" aria-live="polite">
-              <i class="fas fa-info-circle"></i>
-              No photo captured
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Student Section -->
-    <section id="student" class="page" aria-labelledby="student-title">
-      <div class="section-header">
-        <h2 id="student-title">
-          <i class="fas fa-users"></i>
-          Student Management
-        </h2>
-        <p>Manage and view all registered students</p>
-      </div>
-      
-      <div class="student-controls">
-        <div class="search-box">
-          <i class="fas fa-search"></i>
-          <input type="text" id="searchStudent" onkeyup="searchStudent()" placeholder="Search student by name or ID...">
-        </div>
-        <button class="btn-primary" onclick="exportStudentData()">
-          <i class="fas fa-download"></i>
-          Export Data
-        </button>
-      </div>
-      
-      <div class="students-grid" id="studentsGrid" role="grid"></div>
-    </section>
-
-    <!-- Admin Section -->
-    <section id="admin" class="page" aria-labelledby="admin-title">
-      <div class="section-header">
-        <h2 id="admin-title">
-          <i class="fas fa-cog"></i>
-          Administration Panel
-        </h2>
-        <p>Manage attendance and system settings</p>
-      </div>
-      
-      <div class="admin-container">
-        <div class="attendance-section">
-          <div class="admin-card">
-            <h3>
-              <i class="fas fa-clipboard-list"></i>
-              Attendance Management
-            </h3>
-            <div class="date-controls">
-              <label for="attendanceDate">
-                <i class="fas fa-calendar"></i>
-                Select Date:
-              </label>
-              <input type="date" id="attendanceDate" onchange="renderAttendance()">
-            </div>
-            <div class="attendance-buttons">
-              <button onclick="markAllPresent()" class="btn-success">
-                <i class="fas fa-check"></i>
-                Mark All Present
-              </button>
-              <button onclick="markAllAbsent()" class="btn-danger">
-                <i class="fas fa-times"></i>
-                Mark All Absent
-              </button>
-              <button onclick="generateAttendanceReport()" class="btn-primary">
-                <i class="fas fa-chart-bar"></i>
-                Generate Report
-              </button>
-            </div>
-            <div id="attendanceTableContainer" role="region" aria-live="polite"></div>
-          </div>
-        </div>
-        
-        <div class="scan-section">
-          <div class="admin-card">
-            <h3>
-              <i class="fas fa-face-recognition"></i>
-              Face Recognition Scanner
-            </h3>
-            <div class="scan-status">
-              <p id="scanStatus" aria-live="polite">
-                <i class="fas fa-sync fa-spin"></i>
-                Initializing scanner...
-              </p>
-            </div>
-            <div class="face-scan-container">
-              <video id="webcam" autoplay muted aria-label="Face recognition camera feed"></video>
-              <canvas id="scanCanvas" aria-hidden="true"></canvas>
-              <div class="scan-overlay">
-                <div class="scan-animation"></div>
-              </div>
-            </div>
-            <div class="scan-controls">
-              <button onclick="startFaceScan()" class="btn-primary">
-                <i class="fas fa-play"></i>
-                Start Scan
-              </button>
-              <button onclick="stopFaceScan()" class="btn-secondary">
-                <i class="fas fa-stop"></i>
-                Stop Scan
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Profile Section -->
-    <section id="profile" class="page" aria-labelledby="profile-title">
-      <div class="section-header">
-        <h2 id="profile-title">
-          <i class="fas fa-user-circle"></i>
-          User Profile
-        </h2>
-        <p>Manage your account settings and preferences</p>
-      </div>
-      
-      <div class="profile-container">
-        <div class="profile-sidebar">
-          <div class="profile-card">
-            <div class="avatar-upload">
-              <img id="profileAvatar" src="https://via.placeholder.com/150" alt="Profile Avatar">
-              <button onclick="document.getElementById('avatarInput').click()" class="btn-upload">
-                <i class="fas fa-camera"></i>
-                Change Photo
-              </button>
-              <input type="file" id="avatarInput" accept="image/*" class="hidden-file-input" 
-                     title="Upload profile picture" aria-label="Upload profile picture"
-                     onchange="updateProfilePicture(this)">
-            </div>
-            <h3 id="profileName">Administrator</h3>
-            <p class="profile-role">
-              <i class="fas fa-shield-alt"></i>
-              System Administrator
-            </p>
-            <div class="profile-stats">
-              <div class="profile-stat">
-                <span class="stat-value" id="profileStudents">0</span>
-                <span class="stat-label">Students</span>
-              </div>
-              <div class="profile-stat">
-                <span class="stat-value" id="profileSessions">0</span>
-                <span class="stat-label">Sessions</span>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <div class="profile-content">
-          <div class="settings-card">
-            <h4>
-              <i class="fas fa-cog"></i>
-              Account Settings
-            </h4>
-            <form onsubmit="event.preventDefault(); updateProfile();">
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="profileFullName">Full Name</label>
-                  <input type="text" id="profileFullName" value="Administrator" required>
+        <div class="stats-grid">
+            <div class="stat-card primary">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
                 </div>
-                <div class="form-group">
-                  <label for="profileEmail">Email</label>
-                  <input type="email" id="profileEmail" value="admin@school.edu" required>
+                <div class="stat-info">
+                    <h3>Total Students</h3>
+                    <span id="totalStudents" class="stat-number">0</span>
+                    <div class="stat-trend">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>5% this month</span>
+                    </div>
                 </div>
-              </div>
-              
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="profileRole">Role</label>
-                  <select id="profileRole" required>
-                    <option value="admin">Administrator</option>
-                    <option value="teacher">Teacher</option>
-                    <option value="assistant">Assistant</option>
-                  </select>
-                </div>
-                <div class="form-group">
-                  <label for="profileDepartment">Department</label>
-                  <input type="text" id="profileDepartment" value="Information Technology" required>
-                </div>
-              </div>
-              
-              <button type="submit" class="btn-primary">
-                <i class="fas fa-save"></i>
-                Update Profile
-              </button>
-            </form>
-          </div>
-          
-          <div class="settings-card">
-            <h4>
-              <i class="fas fa-bell"></i>
-              Notifications
-            </h4>
-            <div class="notification-settings">
-              <label class="switch">
-                <input type="checkbox" id="emailNotifications" checked aria-label="Enable email notifications">
-                <span class="slider"></span>
-                <span>Email Notifications</span>
-              </label>
-              
-              <label class="switch">
-                <input type="checkbox" id="pushNotifications" checked aria-label="Enable push notifications">
-                <span class="slider"></span>
-                <span>Push Notifications</span>
-              </label>
-              
-              <label class="switch">
-                <input type="checkbox" id="attendanceAlerts" aria-label="Enable attendance alerts">
-                <span class="slider"></span>
-                <span>Attendance Alerts</span>
-              </label>
             </div>
-          </div>
+            
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Active Students</h3>
+                    <span id="activeStudents" class="stat-number">0</span>
+                    <div class="stat-trend">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>12% this month</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Courses Enrolled</h3>
+                    <span id="coursesEnrolled" class="stat-number">0</span>
+                    <div class="stat-trend">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>8% this month</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card danger">
+                <div class="stat-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Completion Rate</h3>
+                    <span id="completionRate" class="stat-number">0%</span>
+                    <div class="stat-trend">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>3% this month</span>
+                    </div>
+                </div>
+            </div>
         </div>
-      </div>
-    </section>
-  </main>
+        
+        <div class="dashboard-content">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h2>Student Engagement Overview</h2>
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #4361ee;"></div>
+                            <span>New Students</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #4cc9f0;"></div>
+                            <span>Active Students</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background-color: #f72585;"></div>
+                            <span>Completed Courses</span>
+                        </div>
+                    </div>
+                </div>
+                <canvas id="engagementChart"></canvas>
+            </div>
+            
+            <div class="recent-activity">
+                <div class="activity-header">
+                    <h2>Recent Activity</h2>
+                    <span>View All</span>
+                </div>
+                <ul class="activity-list">
+                    <li class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div class="activity-info">
+                            <h4>New Student Registration</h4>
+                            <p>John Doe enrolled in Web Development</p>
+                        </div>
+                        <div class="activity-time">2 hours ago</div>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon" style="background-color: #4cc9f0;">
+                            <i class="fas fa-certificate"></i>
+                        </div>
+                        <div class="activity-info">
+                            <h4>Course Completion</h4>
+                            <p>Sarah completed Python Fundamentals</p>
+                        </div>
+                        <div class="activity-time">5 hours ago</div>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon" style="background-color: #f72585;">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="activity-info">
+                            <h4>New Course Added</h4>
+                            <p>Data Science course now available</p>
+                        </div>
+                        <div class="activity-time">1 day ago</div>
+                    </li>
+                    <li class="activity-item">
+                        <div class="activity-icon" style="background-color: #ff6b6b;">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="activity-info">
+                            <h4>Performance Report</h4>
+                            <p>Monthly analytics report generated</p>
+                        </div>
+                        <div class="activity-time">2 days ago</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
 
-  <!-- Toast Notifications -->
-  <div id="toastContainer" class="toast-container"></div>
-
+    <script>
+        // Animated counter for statistics
+        function animateCounter(elementId, targetValue, suffix = '') {
+            const element = document.getElementById(elementId);
+            const duration = 2000; // Animation duration in milliseconds
+            const step = targetValue / (duration / 16); // Calculate step for 60fps
+            
+            let currentValue = 0;
+            
+            const timer = setInterval(() => {
+                currentValue += step;
+                if (currentValue >= targetValue) {
+                    currentValue = targetValue;
+                    clearInterval(timer);
+                }
+                
+                if (elementId === 'completionRate') {
+                    element.textContent = Math.round(currentValue) + suffix;
+                } else {
+                    element.textContent = Math.round(currentValue).toLocaleString() + suffix;
+                }
+            }, 16);
+        }
+        
+        // Initialize counters when page loads
+        window.addEventListener('load', () => {
+            animateCounter('totalStudents', 1245);
+            animateCounter('activeStudents', 892);
+            animateCounter('coursesEnrolled', 3567);
+            animateCounter('completionRate', 78, '%');
+            
+            // Create a simple chart using canvas
+            const canvas = document.getElementById('engagementChart');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas dimensions
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 300;
+            
+            // Draw a simple bar chart
+            const data = [120, 190, 150, 80, 70, 110, 130, 160, 140, 170, 110, 150];
+            const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const colors = ['#4361ee', '#4cc9f0', '#f72585', '#7209b7', '#3a0ca3', '#4cc9f0', '#4361ee', '#f72585', '#7209b7', '#3a0ca3', '#4cc9f0', '#4361ee'];
+            
+            const barWidth = canvas.width / data.length * 0.6;
+            const maxValue = Math.max(...data);
+            const scale = (canvas.height - 50) / maxValue;
+            
+            // Draw bars
+            for (let i = 0; i < data.length; i++) {
+                const barHeight = data[i] * scale;
+                const x = i * (canvas.width / data.length) + (canvas.width / data.length - barWidth) / 2;
+                const y = canvas.height - barHeight - 30;
+                
+                // Create gradient for bars
+                const gradient = ctx.createLinearGradient(0, y, 0, canvas.height);
+                gradient.addColorStop(0, colors[i]);
+                gradient.addColorStop(1, colors[i] + '80');
+                
+                ctx.fillStyle = gradient;
+                ctx.fillRect(x, y, barWidth, barHeight);
+                
+                // Draw value on top of bar
+                ctx.fillStyle = '#2c3e50';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(data[i], x + barWidth/2, y - 5);
+                
+                // Draw label
+                ctx.fillText(labels[i], x + barWidth/2, canvas.height - 10);
+            }
+            
+            // Draw title
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Monthly Student Engagement', canvas.width/2, 20);
+        });
+    </script>
 </body>
-
 </html>
